@@ -12,7 +12,7 @@ A **recipe library** with a grocery-list side quest. The home page (`/`) lists s
 | `/recipes/[id]` | Single-recipe detail (`RecipeView`) + customize editor (`RecipeEditor`). |
 | `/grocery-list` | Build-a-grocery-list wizard + saved-recipe picker. |
 
-Shared chrome (`SiteHeader`) in `src/app/layout.tsx`.
+Shared chrome (`SiteHeader`) in `src/app/layout.tsx`. Its 🐞 `ReportIssueButton` opens the GitHub issue forms (`.github/ISSUE_TEMPLATE/`) with the current page prefilled via `src/lib/report-issue.ts`; those issues feed the Claude issue → PR workflow (see `CONTRIBUTING.md`).
 
 ## Tech stack
 
@@ -28,7 +28,7 @@ Next.js 15 App Router · TypeScript · Tailwind · Postgres (Neon) + Prisma 6 ·
 npm install
 npm run db:deploy     # apply Prisma migrations
 npm run dev           # http://localhost:3000
-npm test              # 500 tests; no DB needed (Prisma mocked)
+npm test              # 530+ tests; no DB needed (Prisma mocked)
 npm run build         # prisma generate → migrate deploy → next build
 ```
 

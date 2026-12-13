@@ -53,6 +53,9 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The implement job now opens PRs itself as claude[bot]; the action
+          # refuses non-human actors unless listed, which would skip review.
+          allowed_bots: "claude[bot]"
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
@@ -80,21 +83,31 @@ jobs:
           claude_args: |
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
 
-  # Issue → PR flow: issues opened via the "Ask Claude to build something"
-  # template carry the claude-task label; Claude implements the request on a
-  # claude/** branch and posts a create-PR link on the issue. @claude comments
-  # on the issue thread steer follow-ups. Requires write access to trigger.
+  # Issue → PR flow: issues opened via the "Ask Claude to build something" or
+  # "Something's not working" templates carry the claude-task label; Claude
+  # implements the request on a claude/** branch and opens the PR itself.
+  # @claude comments on the issue thread steer follow-ups.
   # The three arms are mutually exclusive so one issue event starts at most
   # one run: template issues arrive as `labeled` (checking the added label,
   # not the full list, so unrelated label changes don't spin up runners);
   # `opened` handles @claude typed directly, but only when the claude-task
   # label is absent (a template issue fires opened AND labeled — without the
   # exclusion an @claude mention in a form field would run Claude twice).
+  #
+  # Trust gate: the app's "Report an issue" button sends any visitor here, but
+  # only people with write access may start Claude (the action enforces this
+  # too — the gate just avoids a red, failed run). A template issue from an
+  # outsider goes to `triage` instead; a maintainer starts the fix by
+  # commenting @claude (sender ≠ author, so the label arm also lets a
+  # maintainer re-add the label to an outsider's issue).
   implement:
     if: |
-      (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'claude-task') ||
-      (github.event_name == 'issues' && github.event.action == 'opened' && !contains(github.event.issue.labels.*.name, 'claude-task') && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude'))) ||
-      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') && github.event.issue.pull_request == null)
+      (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'claude-task' &&
+        (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) || github.event.sender.login != github.event.issue.user.login)) ||
+      (github.event_name == 'issues' && github.event.action == 'opened' && !contains(github.event.issue.labels.*.name, 'claude-task') && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')) &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)) ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') && github.event.issue.pull_request == null &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     concurrency:
       group: claude-issue-${{ github.event.issue.number }}
       cancel-in-progress: false
@@ -120,13 +133,44 @@ jobs:
           # Without an explicit allowlist these need an approval step that does
           # not exist in a CI run, so Claude cannot verify its own changes.
           # `npm test` needs no DATABASE_URL — Prisma is mocked.
+          # `gh pr create` lets Claude open the PR itself instead of posting a
+          # "Create PR" link the reporter has to find and tap.
           claude_args: |
-            --allowedTools "Bash(npm install),Bash(npm test),Bash(npm run lint),Bash(npx tsc:*)"
+            --allowedTools "Bash(npm install),Bash(npm test),Bash(npm run lint),Bash(npx tsc:*),Bash(gh pr create:*),Bash(gh pr list:*),Bash(gh pr view:*)"
+            --append-system-prompt "The person who filed this issue is usually not a developer. Follow these rules. (1) Before changing code, run gh pr list --state open --search 'in:body #${{ github.event.issue.number }}'. If an open PR for this issue already exists, do not open another one: link it in your reply and ask the person to comment @claude on that PR for changes. (2) If the issue is labeled bug, reproduce it with a failing Jest test first when the behavior is testable, then fix it, and keep the test. (3) If the request is too vague to act on safely, make no code changes; ask one or two short, specific questions in plain words and say they can answer by replying with @claude. (4) Keep the change as small as the request. (5) When the branch is pushed and npm test passes, open the pull request yourself with gh pr create --base main, with a clear title and a body containing a plain-language summary, a test plan, and the line Closes #${{ github.event.issue.number }}. (6) End your issue comment with a short plain-language section titled What happens next: link the PR, say a maintainer will review it before it goes live, and explain that they can ask for changes by commenting @claude on the PR."
+
+  # Outsider-filed template issues (e.g. from the app's "Report an issue"
+  # button) don't start Claude automatically — acknowledge them so the
+  # reporter isn't left wondering, and tell the maintainer how to start a fix.
+  triage:
+    if: |
+      github.event_name == 'issues' && github.event.action == 'opened' &&
+      contains(github.event.issue.labels.*.name, 'claude-task') &&
+      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: context.issue.number,
+              body: [
+                `Thanks for the report, @${context.payload.issue.user.login}! 🙏`,
+                '',
+                'A maintainer will take a look soon. Once they give the go-ahead, Claude (our coding agent) will draft a fix and link it here, and a person reviews every change before it goes live. You\'ll get GitHub notifications as things move — feel free to add screenshots or details in the meantime.',
+                '',
+                '<sub>Maintainers: comment `@claude` (e.g. `@claude please fix this`) to start the automated fix.</sub>',
+              ].join('\n'),
+            });
 
   mention-response:
     if: |
-      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') && github.event.issue.pull_request != null) ||
-      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude'))
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) && (
+        (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') && github.event.issue.pull_request != null) ||
+        (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

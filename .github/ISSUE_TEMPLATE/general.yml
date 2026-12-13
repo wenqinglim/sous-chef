@@ -1,10 +1,10 @@
 name: "📝 General issue"
-description: "A bug report, note, or discussion that isn't a task for Claude."
+description: "A question, note, or discussion — Claude won't act on it automatically."
 body:
   - type: textarea
     id: details
     attributes:
       label: What's up?
-      description: Describe the bug, idea, or question. If you want Claude to build it, use the "Ask Claude to build something" template instead.
+      description: Describe your question or note. To report a bug or ask for a change that Claude should act on, go back and pick "🐞 Something's not working" or "🤖 Ask Claude to build something" instead.
     validations:
       required: true

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **How this works:** fill in the form, and Claude (our coding agent) will write the code and post a link to a pull request on this issue. A human reviews and approves every change before it goes live — so don't worry about breaking anything.
+        **How this works:** fill in the form, and Claude (our coding agent) will write the code and open a pull request linked from this issue. A human reviews and approves every change before it goes live — so don't worry about breaking anything.
 
         Describe what you want like you're texting a friend who codes: what should change, where, and how you'll know it worked. **One idea per request** — small, specific asks get much better results than big ones.
 
@@ -30,6 +30,13 @@ body:
         - "Somewhere else / not sure"
     validations:
       required: true
+
+  - type: input
+    id: page-url
+    attributes:
+      label: Link to the page (optional)
+      description: Paste the link from your browser's address bar. Filled in automatically if you came from the app's "Report an issue" button.
+      placeholder: "https://…/recipes/abc123"
 
   - type: dropdown
     id: ui-or-backend

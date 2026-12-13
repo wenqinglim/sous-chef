@@ -3,10 +3,12 @@
  *
  * The recipe library (/) is home; the grocery-list builder is one click away
  * but no longer front-and-center. Admin affordances (badge + sign out) render
- * only when the layout resolves an authenticated admin session.
+ * only when the layout resolves an authenticated admin session. The report
+ * button (client component) links visitors to the GitHub issue forms.
  */
 
 import Link from "next/link";
+import ReportIssueButton from "@/components/ReportIssueButton";
 
 export default function SiteHeader({ isAdmin = false }: { isAdmin?: boolean }) {
   return (
@@ -22,6 +24,7 @@ export default function SiteHeader({ isAdmin = false }: { isAdmin?: boolean }) {
           </div>
         </Link>
         <div className="flex items-center gap-2">
+          <ReportIssueButton />
           {isAdmin ? (
             <>
               <span className="text-[10px] font-medium uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">

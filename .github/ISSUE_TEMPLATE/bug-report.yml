@@ -1,0 +1,72 @@
+name: "🐞 Something's not working"
+description: "Report a bug — something broken, wrong, or confusing. Claude drafts a fix; a human reviews it."
+labels: ["bug", "claude-task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Thanks for reporting!** Tell us what went wrong in your own words — no technical knowledge needed. Claude (our coding agent) reads this, tries to fix it, and a human checks every fix before it goes live.
+
+        **Please don't include passwords or personal details** — issues are public.
+
+  - type: input
+    id: page-url
+    attributes:
+      label: Which page were you on?
+      description: Paste the link from your browser's address bar. If you used the "Report an issue" button in the app, this is already filled in.
+      placeholder: "https://…/recipes/abc123"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe what you saw. Copy any error message word for word if there was one.
+      placeholder: 'Example: I changed servings from 4 to 8 but the garlic amount stayed at "2 cloves".'
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: 'Example: The garlic should have doubled to "4 cloves".'
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again? (optional)
+      description: The steps you took, one per line. This is the single most helpful thing for getting a bug fixed.
+      placeholder: |
+        1. Open the "Thai green curry" recipe
+        2. Change servings to 8
+        3. Look at the garlic line
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots (optional)
+      description: Tap the image/paperclip icon or paste a screenshot here. Circle the problem if you can.
+      placeholder: Attach or paste images here.
+
+  - type: dropdown
+    id: device
+    attributes:
+      label: What were you using? (optional)
+      options:
+        - "Phone"
+        - "Tablet"
+        - "Computer"
+        - "Not sure"
+
+  - type: dropdown
+    id: signed-in
+    attributes:
+      label: Were you signed in as the admin? (optional)
+      description: Only the site owner has an admin login. If you're not sure, you weren't.
+      options:
+        - "No"
+        - "Yes"

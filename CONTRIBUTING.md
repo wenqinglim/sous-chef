@@ -11,17 +11,28 @@ the site.
    accept your collaborator invite to this repository. Triggering Claude requires write
    access, so ask the repo owner for an invite if you don't have one.
 2. **Describe the task.** In the app: this repo → Issues → **New issue** → pick
-   **"🤖 Ask Claude to build something"**. Fill in the form — the required fields walk
-   you through everything Claude needs.
+   **"🤖 Ask Claude to build something"** (new features and changes) or
+   **"🐞 Something's not working"** (bugs). Fill in the form — the required fields walk
+   you through everything Claude needs. Shortcut: tap **🐞 Report an issue** in the
+   Sous-Chef header and it opens the right form with a link to the page you were on.
 3. **Wait a few minutes.** Claude replies on the issue with its progress, implements the
-   change on a `claude/**` branch, and posts a **"Create PR"** link. Tap it to open the
-   pull request.
+   change on a `claude/**` branch, and **opens the pull request itself** — the link is in
+   its "What happens next" note. If your request was unclear, Claude asks a question
+   instead; reply with `@claude` and your answer.
 4. **Review happens automatically.** When the PR opens, Claude reviews it against the
    project's conventions and comments on anything off. The repo owner approves and merges.
-5. **Want tweaks?** Comment `@claude make the button green instead` on the issue or on
-   the PR — same conversation, same agent. After follow-up changes land, comment
-   `@claude review the latest changes` to get a fresh review (the automatic one only
-   covers the PR as it was opened).
+5. **Want tweaks?** Comment `@claude make the button green instead` **on the PR** — same
+   agent, same branch. (Commenting on the issue instead would start a fresh attempt.)
+   After follow-up changes land, comment `@claude review the latest changes` to get a
+   fresh review (the automatic one only covers the PR as it was opened).
+
+## Reporting a bug without write access
+
+Anyone with a free GitHub account can report a problem — use the **🐞 Report an issue**
+button in the app, or the **"🐞 Something's not working"** form. Claude doesn't start on
+its own for people outside the project; a bot thanks you and lets the owner know. Once
+the owner comments `@claude` on your issue, Claude drafts the fix and links it there.
+You'll get GitHub notifications as it moves.
 
 ## Writing a good task (this is prompting practice!)
 
