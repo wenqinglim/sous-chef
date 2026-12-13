@@ -7,6 +7,7 @@
  */
 
 import Link from "next/link";
+import ReportIssueButton from "@/components/ReportIssueButton";
 
 export default function SiteHeader({ isAdmin = false }: { isAdmin?: boolean }) {
   return (
@@ -22,6 +23,7 @@ export default function SiteHeader({ isAdmin = false }: { isAdmin?: boolean }) {
           </div>
         </Link>
         <div className="flex items-center gap-2">
+          <ReportIssueButton />
           {isAdmin ? (
             <>
               <span className="text-[10px] font-medium uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">

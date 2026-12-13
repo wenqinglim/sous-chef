@@ -11,17 +11,29 @@ the site.
    accept your collaborator invite to this repository. Triggering Claude requires write
    access, so ask the repo owner for an invite if you don't have one.
 2. **Describe the task.** In the app: this repo → Issues → **New issue** → pick
-   **"🤖 Ask Claude to build something"**. Fill in the form — the required fields walk
-   you through everything Claude needs.
+   **"🤖 Report a problem or request a change"** — the one form for bugs, new features
+   and tweaks alike. Fill it in — the required fields walk you through everything Claude
+   needs. Shortcut: tap **🐞 Report an issue** in the
+   Sous-Chef header and it opens the form with a link to the page you were on.
 3. **Wait a few minutes.** Claude replies on the issue with its progress, implements the
-   change on a `claude/**` branch, and posts a **"Create PR"** link. Tap it to open the
-   pull request.
+   change on a `claude/**` branch, and **opens the pull request itself** — the link is in
+   its "What happens next" note. If your request was unclear, Claude asks a question
+   instead; reply with `@claude` and your answer.
 4. **Review happens automatically.** When the PR opens, Claude reviews it against the
    project's conventions and comments on anything off. The repo owner approves and merges.
-5. **Want tweaks?** Comment `@claude make the button green instead` on the issue or on
-   the PR — same conversation, same agent. After follow-up changes land, comment
-   `@claude review the latest changes` to get a fresh review (the automatic one only
-   covers the PR as it was opened).
+5. **Want tweaks?** Comment `@claude make the button green instead` **on the PR** — same
+   agent, same branch. (Commenting on the issue instead would start a fresh attempt.)
+   After follow-up changes land, comment `@claude review the latest changes` to get a
+   fresh review (the automatic one only covers the PR as it was opened).
+
+## Reporting without write access
+
+Anyone with a free GitHub account can report a problem or request a change — use the
+**🐞 Report an issue** button in the app, or the form above. Claude starts on it straight
+away, just like for collaborators, and links the pull request on your issue for the owner
+to review. If Claude asks you a question, reply on the issue with `@claude` and your
+answer. To change the pull request afterwards, describe what you want in a comment on the
+issue and the owner will follow up.
 
 ## Writing a good task (this is prompting practice!)
 

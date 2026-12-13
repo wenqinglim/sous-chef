@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: "📖 How reporting works"
+    url: https://github.com/wenqinglim/sous-chef/blob/main/CONTRIBUTING.md
+    about: "New here? A two-minute guide to filing a good request and what happens after."
