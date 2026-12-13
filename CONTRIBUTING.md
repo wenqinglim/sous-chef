@@ -29,10 +29,11 @@ the site.
 ## Reporting without write access
 
 Anyone with a free GitHub account can report a problem or request a change — use the
-**🐞 Report an issue** button in the app, or the form above. Claude doesn't start on
-its own for people outside the project; a bot thanks you and lets the owner know. Once
-the owner comments `@claude` on your issue, Claude drafts the fix and links it there.
-You'll get GitHub notifications as it moves.
+**🐞 Report an issue** button in the app, or the form above. Claude starts on it straight
+away, just like for collaborators, and links the pull request on your issue for the owner
+to review. If Claude asks you a question, reply on the issue with `@claude` and your
+answer. To change the pull request afterwards, describe what you want in a comment on the
+issue and the owner will follow up.
 
 ## Writing a good task (this is prompting practice!)
 

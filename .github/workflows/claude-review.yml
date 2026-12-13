@@ -12,12 +12,24 @@ on:
     types: [created]
   pull_request_review_comment:
     types: [created]
+  # Lets `implement-public` request a review: PRs opened with GITHUB_TOKEN
+  # don't fire `pull_request`, but a workflow_dispatch from it does run.
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request to review
+        required: true
 
 permissions:
   contents: read
   pull-requests: write
   issues: write
   id-token: write
+
+env:
+  # How Claude handles issues, shared by `implement` and `implement-public`.
+  ISSUE_RULES: >-
+    The person who filed this issue is usually not a developer. Follow these rules. (1) Before changing code, run gh pr list --state open --search 'in:body #N' with this issue's number as N. If an open PR for this issue already exists, do not open another one: link it in your reply and say changes are made on that PR: people with write access can comment @claude there, and anyone else can describe what to change in a comment here for the site owner. (2) If the issue reports something broken, reproduce it with a failing Jest test first when the behavior is testable, then fix it, and keep the test. (3) If the request is too vague to act on safely, make no code changes; ask one or two short, specific questions in plain words and say they can answer by replying with @claude. (4) Keep the change as small as the request. (5) When the branch is pushed and npm test passes, open the pull request yourself with gh pr create --base main, with a clear title and a body containing a plain-language summary, a test plan, and the line Closes #N for this issue. (6) End your issue comment with a short plain-language section titled What happens next: link the PR, say a maintainer will review it before it goes live, and explain that to change it, people with write access comment @claude on the PR, and anyone else describes the change in a comment on this issue.
 
 jobs:
   # Bootstraps the claude-task label: issue-form `labels:` entries are only
@@ -43,7 +55,7 @@ jobs:
             }
 
   auto-review:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -53,12 +65,13 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # `implement` opens PRs as claude[bot]; the action skips bot actors
-          # unless they are listed here.
-          allowed_bots: "claude[bot]"
+          # PRs are opened by claude[bot] (`implement`) or dispatched for review
+          # by github-actions[bot] (`implement-public`); the action skips bot
+          # actors unless they are listed here.
+          allowed_bots: "claude[bot],github-actions[bot]"
           prompt: |
             REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.pull_request.number }}
+            PR NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
 
             You are a read-only code reviewer for this pull request.
             Stack: Next.js + TypeScript (Prisma, Jest, Tailwind).
@@ -94,9 +107,9 @@ jobs:
   # label is absent (a template issue fires opened AND labeled — without the
   # exclusion an @claude mention in a form field would run Claude twice).
   #
-  # Each arm also requires a trusted author (the action rejects others anyway;
-  # gating here avoids a failed run). Outsider template issues go to `triage`.
-  # `sender != author` lets a maintainer label an outsider's issue to start it.
+  # This job runs for people with write access, using the Claude GitHub App.
+  # Everyone else goes through `implement-public`. `sender != author` lets a
+  # maintainer label an outsider's issue to run it here instead.
   implement:
     if: |
       (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'claude-task' &&
@@ -132,33 +145,90 @@ jobs:
           # `npm test` needs no DATABASE_URL — Prisma is mocked.
           claude_args: |
             --allowedTools "Bash(npm install),Bash(npm test),Bash(npm run lint),Bash(npx tsc:*),Bash(gh pr create:*),Bash(gh pr list:*),Bash(gh pr view:*)"
-            --append-system-prompt "The person who filed this issue is usually not a developer. Follow these rules. (1) Before changing code, run gh pr list --state open --search 'in:body #${{ github.event.issue.number }}'. If an open PR for this issue already exists, do not open another one: link it in your reply and ask the person to comment @claude on that PR for changes. (2) If the issue reports something broken, reproduce it with a failing Jest test first when the behavior is testable, then fix it, and keep the test. (3) If the request is too vague to act on safely, make no code changes; ask one or two short, specific questions in plain words and say they can answer by replying with @claude. (4) Keep the change as small as the request. (5) When the branch is pushed and npm test passes, open the pull request yourself with gh pr create --base main, with a clear title and a body containing a plain-language summary, a test plan, and the line Closes #${{ github.event.issue.number }}. (6) End your issue comment with a short plain-language section titled What happens next: link the PR, say a maintainer will review it before it goes live, and explain that they can ask for changes by commenting @claude on the PR."
+            --append-system-prompt "${{ env.ISSUE_RULES }}"
 
-  # Acknowledge template issues from people without write access; a
-  # maintainer starts the fix by commenting @claude.
-  triage:
+  # Issues from people without write access (e.g. visitors using the app's
+  # "Report an issue" button) start Claude too. The action only allows that
+  # with the job's own short-lived GITHUB_TOKEN, which can't bypass the
+  # code-owner review required on main, and it scrubs secrets from Claude's
+  # subprocesses. The issue author may steer with @claude on their own issue,
+  # capped at MAX_RUNS mentions to bound cost.
+  implement-public:
     if: |
-      github.event_name == 'issues' && github.event.action == 'opened' &&
-      contains(github.event.issue.labels.*.name, 'claude-task') &&
-      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+      (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'claude-task' &&
+        !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) && github.event.sender.login == github.event.issue.user.login) ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') && github.event.issue.pull_request == null &&
+        !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) && github.event.comment.user.login == github.event.issue.user.login)
+    concurrency:
+      group: claude-issue-${{ github.event.issue.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
+      contents: write
+      pull-requests: write
       issues: write
+      actions: write
+    env:
+      MAX_RUNS: 5
     steps:
-      - uses: actions/github-script@v7
+      - id: budget
+        uses: actions/github-script@v7
         with:
           script: |
-            await github.rest.issues.createComment({
-              ...context.repo,
-              issue_number: context.issue.number,
-              body: [
-                `Thanks for the report, @${context.payload.issue.user.login}! 🙏`,
-                '',
-                'A maintainer will take a look soon. Once they give the go-ahead, Claude (our coding agent) will draft a fix and link it here, and a person reviews every change before it goes live. You\'ll get GitHub notifications as things move — feel free to add screenshots or details in the meantime.',
-                '',
-                '<sub>Maintainers: comment `@claude` (e.g. `@claude please fix this`) to start the automated fix.</sub>',
-              ].join('\n'),
+            const author = context.payload.issue.user.login;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo, issue_number: context.issue.number, per_page: 100,
             });
+            const runs = 1 + comments.filter(c => c.user.login === author && c.body.includes('@claude')).length;
+            if (runs > Number(process.env.MAX_RUNS)) {
+              await github.rest.issues.createComment({
+                ...context.repo, issue_number: context.issue.number,
+                body: "Thanks! Claude has worked on this issue as many times as it can automatically. The site owner has been notified and will take it from here.",
+              });
+              core.setOutput('ok', 'false');
+            } else {
+              core.setOutput('ok', 'true');
+            }
+            core.setOutput('started', new Date().toISOString());
+
+      - if: steps.budget.outputs.ok == 'true'
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - if: steps.budget.outputs.ok == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_non_write_users: "*"
+          label_trigger: claude-task
+          claude_args: |
+            --allowedTools "Bash(npm install),Bash(npm test),Bash(npm run lint),Bash(npx tsc:*),Bash(gh pr create:*),Bash(gh pr list:*),Bash(gh pr view:*)"
+            --append-system-prompt "${{ env.ISSUE_RULES }}"
+
+      # A PR opened with GITHUB_TOKEN doesn't trigger `auto-review`, so ask
+      # for the review explicitly when this run opened one.
+      - if: steps.budget.outputs.ok == 'true'
+        uses: actions/github-script@v7
+        env:
+          STARTED: ${{ steps.budget.outputs.started }}
+        with:
+          script: |
+            const prefix = `claude/issue-${context.issue.number}-`;
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              ...context.repo, state: 'open', per_page: 100,
+            });
+            for (const pr of pulls) {
+              if (pr.head.ref.startsWith(prefix) && new Date(pr.created_at) >= new Date(process.env.STARTED)) {
+                await github.rest.actions.createWorkflowDispatch({
+                  ...context.repo,
+                  workflow_id: 'claude-review.yml',
+                  ref: context.payload.repository.default_branch,
+                  inputs: { pr_number: String(pr.number) },
+                });
+              }
+            }
 
   mention-response:
     if: |
