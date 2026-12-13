@@ -3,8 +3,7 @@
  *
  * The recipe library (/) is home; the grocery-list builder is one click away
  * but no longer front-and-center. Admin affordances (badge + sign out) render
- * only when the layout resolves an authenticated admin session. The report
- * button (client component) links visitors to the GitHub issue forms.
+ * only when the layout resolves an authenticated admin session.
  */
 
 import Link from "next/link";

@@ -1,12 +1,8 @@
 "use client";
 
 /**
- * ReportIssueButton — header button that explains, in plain words, how to
- * report a problem or suggest an idea, then opens the matching GitHub issue
- * form with a link to the current page already filled in.
- *
- * Issues filed this way feed the Claude issue → PR workflow
- * (.github/workflows/claude-review.yml); see CONTRIBUTING.md.
+ * ReportIssueButton — explains how to report a problem or suggest an idea,
+ * then opens the matching GitHub issue form with the current page prefilled.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -20,7 +16,6 @@ export default function ReportIssueButton() {
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Capture the full URL (incl. query) whenever the dialog opens or the route changes.
   useEffect(() => {
     if (open) setPageUrl(sanitizePageUrl(window.location.href));
   }, [open, pathname]);

@@ -1,10 +1,7 @@
 /**
- * Builds links to the GitHub issue forms in `.github/ISSUE_TEMPLATE/`.
- *
- * GitHub issue forms prefill any field whose `id` matches a query parameter,
- * so `?template=bug-report.yml&page-url=…` opens the bug form with the page
- * the user was on already filled in. Both templates declare a `page-url`
- * input — keep the ids here and in the YAML in step.
+ * Links to the GitHub issue forms in `.github/ISSUE_TEMPLATE/`. Issue forms
+ * prefill any field whose `id` matches a query parameter, so both templates
+ * must declare a `page-url` input (enforced by tests/report-issue.test.ts).
  */
 
 export const GITHUB_REPO_URL = "https://github.com/wenqinglim/sous-chef";
@@ -16,7 +13,6 @@ export const ISSUE_TEMPLATES: Record<ReportKind, string> = {
   idea: "claude-task.yml",
 };
 
-/** Field id shared by both issue forms. */
 export const PAGE_URL_FIELD = "page-url";
 
 /** GitHub rejects very long URLs; a page link never needs to be this long. */
@@ -32,7 +28,6 @@ export function sanitizePageUrl(pageUrl: string | null | undefined): string | nu
     return null;
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
-  // Drop the fragment: it's client-only state and just adds noise.
   parsed.hash = "";
   const clean = parsed.toString();
   return clean.length > MAX_PAGE_URL_LENGTH ? null : clean;
