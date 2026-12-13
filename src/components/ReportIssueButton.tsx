@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * ReportIssueButton — explains how to report a problem or suggest an idea,
- * then opens the matching GitHub issue form with the current page prefilled.
+ * ReportIssueButton — explains how to report a problem or request a change,
+ * then opens the GitHub issue form with the current page prefilled.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -47,8 +47,8 @@ export default function ReportIssueButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label="Report a problem or suggest an idea"
-        title="Report a problem or suggest an idea"
+        aria-label="Report a problem or request a change"
+        title="Report a problem or request a change"
         className="px-2 py-1 text-xs font-medium rounded-lg border border-stone-300 text-stone-600 hover:bg-stone-50 transition-colors whitespace-nowrap"
       >
         🐞<span className="hidden sm:inline"> Report an issue</span>
@@ -99,11 +99,11 @@ export default function ReportIssueButton() {
                 .
               </li>
               <li>
-                <strong>Pick an option below.</strong> A short form opens with a link to this page
+                <strong>Tap the button below.</strong> A short form opens with a link to this page
                 already filled in.
               </li>
               <li>
-                <strong>Say what happened and what you expected.</strong> A screenshot helps a lot —
+                <strong>Say what’s wrong or what you’d like.</strong> A screenshot helps a lot —
                 paste or attach one in the form.
               </li>
               <li>
@@ -112,24 +112,14 @@ export default function ReportIssueButton() {
               </li>
             </ol>
 
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <a
-                href={buildNewIssueUrl("bug", pageUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3 py-2 rounded-lg bg-amber-600 text-white text-center font-medium hover:bg-amber-700 transition-colors"
-              >
-                🐞 Something’s broken
-              </a>
-              <a
-                href={buildNewIssueUrl("idea", pageUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3 py-2 rounded-lg border border-amber-600 text-amber-700 text-center font-medium hover:bg-amber-50 transition-colors"
-              >
-                💡 Suggest an idea
-              </a>
-            </div>
+            <a
+              href={buildNewIssueUrl(pageUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 block px-3 py-2 rounded-lg bg-amber-600 text-white text-center font-medium hover:bg-amber-700 transition-colors"
+            >
+              Open the report form ↗
+            </a>
 
             {pageUrl && (
               <div className="mt-4 rounded-lg bg-stone-50 border border-stone-200 p-3">

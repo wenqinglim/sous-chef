@@ -11,10 +11,10 @@ the site.
    accept your collaborator invite to this repository. Triggering Claude requires write
    access, so ask the repo owner for an invite if you don't have one.
 2. **Describe the task.** In the app: this repo → Issues → **New issue** → pick
-   **"🤖 Ask Claude to build something"** (new features and changes) or
-   **"🐞 Something's not working"** (bugs). Fill in the form — the required fields walk
-   you through everything Claude needs. Shortcut: tap **🐞 Report an issue** in the
-   Sous-Chef header and it opens the right form with a link to the page you were on.
+   **"🤖 Report a problem or request a change"** — the one form for bugs, new features
+   and tweaks alike. Fill it in — the required fields walk you through everything Claude
+   needs. Shortcut: tap **🐞 Report an issue** in the
+   Sous-Chef header and it opens the form with a link to the page you were on.
 3. **Wait a few minutes.** Claude replies on the issue with its progress, implements the
    change on a `claude/**` branch, and **opens the pull request itself** — the link is in
    its "What happens next" note. If your request was unclear, Claude asks a question
@@ -26,10 +26,10 @@ the site.
    After follow-up changes land, comment `@claude review the latest changes` to get a
    fresh review (the automatic one only covers the PR as it was opened).
 
-## Reporting a bug without write access
+## Reporting without write access
 
-Anyone with a free GitHub account can report a problem — use the **🐞 Report an issue**
-button in the app, or the **"🐞 Something's not working"** form. Claude doesn't start on
+Anyone with a free GitHub account can report a problem or request a change — use the
+**🐞 Report an issue** button in the app, or the form above. Claude doesn't start on
 its own for people outside the project; a bot thanks you and lets the owner know. Once
 the owner comments `@claude` on your issue, Claude drafts the fix and links it there.
 You'll get GitHub notifications as it moves.

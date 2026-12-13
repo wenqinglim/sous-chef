@@ -4,7 +4,7 @@ import {
   buildNewIssueUrl,
   sanitizePageUrl,
   GITHUB_REPO_URL,
-  ISSUE_TEMPLATES,
+  ISSUE_TEMPLATE,
   PAGE_URL_FIELD,
 } from "@/lib/report-issue";
 
@@ -27,31 +27,28 @@ describe("sanitizePageUrl", () => {
 });
 
 describe("buildNewIssueUrl", () => {
-  it("points the bug kind at the bug form with the page prefilled", () => {
-    const url = new URL(buildNewIssueUrl("bug", "https://sous.example/recipes/42"));
+  it("points at the issue form with the page prefilled", () => {
+    const url = new URL(buildNewIssueUrl("https://sous.example/recipes/42"));
     expect(`${url.origin}${url.pathname}`).toBe(`${GITHUB_REPO_URL}/issues/new`);
-    expect(url.searchParams.get("template")).toBe("bug-report.yml");
+    expect(url.searchParams.get("template")).toBe("claude-task.yml");
     expect(url.searchParams.get(PAGE_URL_FIELD)).toBe("https://sous.example/recipes/42");
   });
 
-  it("points the idea kind at the Claude task form", () => {
-    const url = new URL(buildNewIssueUrl("idea", "https://sous.example/grocery-list"));
-    expect(url.searchParams.get("template")).toBe("claude-task.yml");
-    expect(url.searchParams.get(PAGE_URL_FIELD)).toBe("https://sous.example/grocery-list");
-  });
-
   it("omits the page field when the URL is unusable", () => {
-    const url = new URL(buildNewIssueUrl("bug", "javascript:alert(1)"));
+    const url = new URL(buildNewIssueUrl("javascript:alert(1)"));
+    expect(url.searchParams.get("template")).toBe("claude-task.yml");
     expect(url.searchParams.has(PAGE_URL_FIELD)).toBe(false);
   });
 });
 
-// The prefill only works if each template still declares a field with this id.
-describe("issue templates stay in step with the UI", () => {
-  const dir = path.join(__dirname, "..", ".github", "ISSUE_TEMPLATE");
-
-  it.each(Object.values(ISSUE_TEMPLATES))("%s exists and has a page-url field", (file) => {
-    const yaml = fs.readFileSync(path.join(dir, file), "utf8");
+// The prefill only works if the template still declares a field with this id.
+describe("issue template stays in step with the UI", () => {
+  it("exists, triggers Claude, and has a page-url field", () => {
+    const yaml = fs.readFileSync(
+      path.join(__dirname, "..", ".github", "ISSUE_TEMPLATE", ISSUE_TEMPLATE),
+      "utf8"
+    );
     expect(yaml).toMatch(new RegExp(`^\\s*id:\\s*${PAGE_URL_FIELD}\\s*$`, "m"));
+    expect(yaml).toMatch(/^labels:.*claude-task/m);
   });
 });

@@ -1,5 +1,5 @@
-name: "🤖 Ask Claude to build something"
-description: "Describe a change you'd like — Claude will write the code and open a pull request for review."
+name: "🤖 Report a problem or request a change"
+description: "Something broken, a new feature, or a tweak — Claude writes the fix and opens a pull request for review."
 labels: ["claude-task"]
 body:
   - type: markdown
@@ -7,16 +7,47 @@ body:
       value: |
         **How this works:** fill in the form, and Claude (our coding agent) will write the code and open a pull request linked from this issue. A human reviews and approves every change before it goes live — so don't worry about breaking anything.
 
-        Describe what you want like you're texting a friend who codes: what should change, where, and how you'll know it worked. **One idea per request** — small, specific asks get much better results than big ones.
+        Describe it like you're texting a friend who codes: what's wrong or what you want, where, and how you'll know it's sorted. **One thing per issue** — small, specific asks get much better results than big ones. Please don't include passwords or personal details — issues are public.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of issue is this?
+      options:
+        - "Something's broken or wrong"
+        - "New feature or change"
+        - "Not sure"
+    validations:
+      required: true
 
   - type: textarea
     id: what
     attributes:
-      label: What do you want changed or added?
-      description: Be as concrete as you can. Name the thing you want, where it should appear, and what it should do.
-      placeholder: 'Example: On the grocery list page, add a "clear checked items" button below the checklist.'
+      label: What's the problem, or what do you want?
+      description: Be as concrete as you can. For a problem, say what you saw (copy any error message word for word). For a change, name the thing you want, where it should appear, and what it should do.
+      placeholder: |
+        Example (problem): I changed servings from 4 to 8 but the garlic stayed at "2 cloves".
+        Example (change): On the grocery list page, add a "clear checked items" button below the checklist.
     validations:
       required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: How will we know it's fixed or done?
+      description: What you'd expect to see instead, or what you'd do to check it worked — in plain words.
+      placeholder: |
+        Example (problem): The garlic should double to "4 cloves".
+        Example (change): When I tap the button, checked items disappear and the copied list doesn't include them.
+    validations:
+      required: true
+
+  - type: input
+    id: page-url
+    attributes:
+      label: Link to the page (optional)
+      description: Paste the link from your browser's address bar. Filled in automatically if you came from the app's "Report an issue" button.
+      placeholder: "https://…/recipes/abc123"
 
   - type: dropdown
     id: page
@@ -31,12 +62,22 @@ body:
     validations:
       required: true
 
-  - type: input
-    id: page-url
+  - type: textarea
+    id: steps
     attributes:
-      label: Link to the page (optional)
-      description: Paste the link from your browser's address bar. Filled in automatically if you came from the app's "Report an issue" button.
-      placeholder: "https://…/recipes/abc123"
+      label: For problems — how can we make it happen again? (optional)
+      description: The steps you took, one per line. This is the single most helpful thing for getting a bug fixed.
+      placeholder: |
+        1. Open the "Thai green curry" recipe
+        2. Change servings to 8
+        3. Look at the garlic line
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots (optional)
+      description: Tap the image/paperclip icon or paste a screenshot here — circle the problem or mark up what you want changed. Screenshots are the fastest way to show Claude what you mean.
+      placeholder: Attach or paste images here.
 
   - type: dropdown
     id: ui-or-backend
@@ -61,22 +102,6 @@ body:
         - "Only the admin (the site owner who adds/edits recipes)"
         - "Only regular visitors (people browsing recipes)"
       default: 0
-
-  - type: textarea
-    id: done
-    attributes:
-      label: How will we know it's done?
-      description: Describe what you'd see or do to check the change worked — in plain words.
-      placeholder: "Example: When I tap the button, checked items disappear, and the copied list doesn't include them."
-    validations:
-      required: true
-
-  - type: textarea
-    id: screenshots
-    attributes:
-      label: Screenshots (optional)
-      description: Tap the image/paperclip icon or paste a screenshot here — mark up what you want changed if you can. Screenshots are the fastest way to show Claude what you mean.
-      placeholder: Attach or paste images here.
 
   - type: textarea
     id: out-of-scope
