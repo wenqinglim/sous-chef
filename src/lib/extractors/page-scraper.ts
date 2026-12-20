@@ -61,6 +61,12 @@ export async function fetchPageHtmlViaScraper(url: string): Promise<string | nul
       // text/markdown transforms the actor does by default.
       saveHtml: true,
       saveMarkdown: false,
+      // Keep the run inside our 35s abort. Defaults (3 retries on a blocked
+      // request, ~10s wait for dynamic content) can push a slow page past it,
+      // which surfaces as a bare 403 (#62). The recipe JSON-LD is in the
+      // initial HTML, so we don't need to wait for late-loading content.
+      maxRequestRetries: 1,
+      dynamicContentWaitSecs: 2,
       // Residential IPs are what actually clears the IP-reputation check.
       proxyConfiguration: { useApifyProxy: true, apifyProxyGroups: ["RESIDENTIAL"] },
     },
