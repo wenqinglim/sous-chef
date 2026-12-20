@@ -68,6 +68,19 @@ describe("fetchPageHtmlViaScraper", () => {
     expect(body.proxyConfiguration.apifyProxyGroups).toContain("RESIDENTIAL");
   });
 
+  // Regression (#62): a slow crawl (retries + a long dynamic-content wait) ran
+  // past our 35s abort on errenskitchen.com, so the import failed with a 403.
+  // The crawl must be configured to finish well inside that budget.
+  test("keeps the crawl fast: few retries and a short dynamic-content wait", async () => {
+    mockFetchJson([{ html: HTML }]);
+
+    await fetchPageHtmlViaScraper(PAGE_URL);
+
+    const body = JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body);
+    expect(body.maxRequestRetries).toBeLessThanOrEqual(1);
+    expect(body.dynamicContentWaitSecs).toBeLessThanOrEqual(3);
+  });
+
   test("returns null when the item has no html", async () => {
     mockFetchJson([{ url: PAGE_URL, text: "just text" }]);
     expect(await fetchPageHtmlViaScraper(PAGE_URL)).toBeNull();
